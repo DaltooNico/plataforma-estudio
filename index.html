@@ -199,36 +199,41 @@ const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate(
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fmt=(s,o)=>parse(s).toLocaleDateString("es-ES",o);
 const dayDiff=s=>Math.round((parse(s)-parse(todayStr))/864e5);
-let done={};try{done=JSON.parse(localStorage.getItem("plan-hecho")||"{}")}catch(e){}
+let done={},localUpd="";try{done=JSON.parse(localStorage.getItem("plan-hecho")||"{}");localUpd=localStorage.getItem("plan-upd")||""}catch(e){}
 const REPO="DaltooNico/plataforma-estudio",FILE="progress.json",API=`https://api.github.com/repos/${REPO}/contents/${FILE}`;
 let token="";try{token=localStorage.getItem("gh-token")||""}catch(e){}
 const st=(t,ok)=>{const el=document.getElementById("sync");if(el){el.textContent=t;el.dataset.ok=ok?"1":"0"}};
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
-let timer=null,pushing=false,again=false;
-let first=true,pending=false;
-async function pull(){
-  try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${FILE}?t=${Date.now()}`,{cache:"no-store"});
-    if(r.ok){const remote=(await r.json()).done||{};const before=JSON.stringify(done);
-      if(first||!token)done=Object.assign({},remote,done);else if(!pending&&!pushing)done=Object.assign({},remote);
-      first=false;try{localStorage.setItem("plan-hecho",JSON.stringify(done))}catch(e){}
-      if(token&&JSON.stringify(remote)!==JSON.stringify(done))queue();
-      if(JSON.stringify(done)!==before)all();}
-  }catch(e){}
-  if(!pending&&!pushing)st(token?"🟢 Sincronizado: tu madre lo ve":"⚪ Sin conectar: solo en este navegador",!!token);
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const keep=()=>{try{localStorage.setItem("plan-hecho",JSON.stringify(done));localStorage.setItem("plan-upd",localUpd)}catch(e){}};
+let timer=null,busy=false,again=false;
+const OK="🟢 Sincronizado: tu madre lo ve",OFF="⚪ Sin conectar: solo en este navegador";
+async function remote(){
+  if(token){const r=await fetch(API+"?ref=main&t="+Date.now(),{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"},cache:"no-store"});
+    if(r.status===404)return{done:{},updated:"",sha:undefined};
+    if(!r.ok)throw r.status;const j=await r.json();const c=JSON.parse(unb64(j.content));return{done:c.done||{},updated:c.updated||"",sha:j.sha}}
+  const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${FILE}?t=${Date.now()}`,{cache:"no-store"});
+  const c=await r.json();return{done:c.done||{},updated:c.updated||""};
 }
-async function push(){
-  if(!token)return;if(pushing){again=true;return}pushing=true;st("🔄 Guardando…",true);
-  try{const h={Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"};
-    const g=await fetch(API+"?ref=main",{headers:h,cache:"no-store"});const sha=g.ok?(await g.json()).sha:undefined;
-    const body={message:"Progreso",content:b64(JSON.stringify({done,updated:new Date().toISOString()},null,1)),branch:"main",...(sha?{sha}:{})};
-    const p=await fetch(API,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify(body)});
-    st(p.ok?"🟢 Sincronizado: tu madre lo ve":p.status===401||p.status===403?"🔴 La clave no vale: revísala":"🔴 No se pudo guardar, reintento",p.ok);
-    if(!p.ok&&p.status!==401&&p.status!==403)setTimeout(queue,15000);
-  }catch(e){st("🔴 Sin conexión, reintento",false);setTimeout(queue,15000)}
-  pushing=false;if(again){again=false;queue()}
+async function sync(){
+  if(busy){again=true;return}busy=true;
+  try{
+    const rm=await remote();
+    if(rm.updated&&(!localUpd||rm.updated>localUpd)){done=Object.assign({},rm.done);localUpd=rm.updated;keep();all()}
+    else if(token&&localUpd&&localUpd!==rm.updated){
+      st("🔄 Guardando…",true);
+      const body={message:"Progreso",content:b64(JSON.stringify({done,updated:localUpd},null,1)),branch:"main",...(rm.sha?{sha:rm.sha}:{})};
+      const p=await fetch(API,{method:"PUT",headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(p.status===409||p.status===422){again=true}
+      else if(!p.ok)throw p.status;
+    }
+    st(token?OK:OFF,!!token);
+  }catch(e){st(e===401||e===403?"🔴 La clave no vale: revísala":"🔴 No se pudo sincronizar, reintento…",false);if(e!==401&&e!==403)setTimeout(queue,15000)}
+  busy=false;if(again){again=false;queue()}
 }
-function queue(){if(!token)return;pending=true;clearTimeout(timer);timer=setTimeout(()=>{pending=false;push()},1200)}
-const save=()=>{try{localStorage.setItem("plan-hecho",JSON.stringify(done))}catch(e){}queue()};
+const pull=sync;
+function queue(){clearTimeout(timer);timer=setTimeout(sync,1000)}
+const save=()=>{localUpd=new Date().toISOString();keep();if(token){st("🔄 Guardando…",true);queue()}};
 const studyIds=[];P.forEach(([d,m,t])=>{[["M",m],["T",t]].forEach(([s,x])=>{const k=kind(x);if(k!=="EX"&&k!=="LI")studyIds.push(d+s)})});
 const upcoming=()=>EX.filter(e=>dayDiff(e.d)>=0).sort((a,b)=>a.d.localeCompare(b.d));
 const left=n=>n===0?"¡Hoy!":n===1?"Mañana":`Faltan ${n} días`;
