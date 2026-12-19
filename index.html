@@ -241,7 +241,7 @@ function hero(){
       el.querySelector(".cnt").innerHTML=`<span class="sub" style="background:var(--${k}s)">${esc(k==="EX"?"Examen":k==="LI"?"Libre":k)}</span><p>${esc(txt)}</p>`+(k!=="EX"&&k!=="LI"?`<label><input type="checkbox" id="h-${id}" data-id="${id}" ${done[id]?"checked":""}> Hecho</label>`:"");
     });
   }
-  document.getElementById("next3").innerHTML=upcoming().slice(0,3).map(e=>`<div class="mini" style="border-bottom-color:var(--${e.k}s)"><div class="k">${esc(e.k)}</div><div class="d">${esc(fmt(e.d,{weekday:"short",day:"numeric",month:"short"}))} · ${esc(e.h)}</div><div class="left">${left(dayDiff(e.d))}</div></div>`).join("");
+  document.getElementById("next3").innerHTML=upcoming().map(e=>`<div class="mini" style="border-bottom-color:var(--${e.k}s)"><div class="k">${esc(e.k)}</div><div class="d">${esc(fmt(e.d,{weekday:"short",day:"numeric",month:"short"}))} · ${esc(e.h)}</div><div class="left">${left(dayDiff(e.d))}</div></div>`).join("");
 }
 function plan(){
   document.getElementById("legend").innerHTML=["FAL","AM","TOC","TP1","MDL1","IS1","EX","LI"].map(k=>`<span style="background:var(--${k}s)">${NAMES[k]}</span>`).join("");
