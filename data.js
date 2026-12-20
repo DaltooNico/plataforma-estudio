@@ -1,4 +1,6 @@
 window.P=[
+["2026-12-19","— (empiezas por la tarde)","FAL Ej.1 (iterativo): ej. 1 de 2023 ENE con plantilla (especificación, invariante, cota, coste) + TEST: cuestionarios de los temas 1 y 2"],
+["2026-12-20","AM Ej.1 (convergencia uniforme de sucesiones/series de funciones): ej. 1 de 2021 ENE y 2022 ENE con la solución al lado","— TOC Ej.1 no hecho: pasado al miércoles 23 por la mañana"],
 ["2026-12-21","TP1: clases y objetos, igualdad y copias, tipos de Java","FAL Ej.2 (recursivo): ej. 2 de 2023 ENE + recurrencia y coste + TEST: cuestionario del tema 4"],
 ["2026-12-22","AM Ej.2 (serie de Fourier): ej. 2 de 2021 ENE y 2022 ENE con la solución al lado","MDL1: tema 1 demostraciones + tema 2 inducción y recursión"],
 ["2026-12-23","TOC Ej.1 (diseño algorítmico): ASM + ruta de datos + UC del examen 2019 FEB (Collatz), con soluciones de la lección 4 al lado","FAL Ej.3 (vuelta atrás): ej. 3 de 2023 ENE: espacio de soluciones, marcadores y poda + TEST: cuestionario del tema 6"],
