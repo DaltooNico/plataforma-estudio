@@ -92,12 +92,12 @@ dialog .row .pri{background:var(--hero);color:#fff;border-color:var(--hero)}
 
 <style>
 main{padding:28px clamp(16px,4vw,48px) 48px;max-width:1180px;width:100%;margin:0 auto}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;margin-bottom:28px;position:sticky;top:12px;z-index:5;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;margin-bottom:28px;position:sticky;top:12px;z-index:5;box-shadow:0 6px 20px rgba(20,30,60,.08)}
 .tabs a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:15px;text-decoration:none;font-family:"Inter Tight";font-weight:700;font-size:18px;color:var(--mut);transition:background .15s,color .15s}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current=page]{background:var(--hero);color:#fff}
 .tabs .e{font-size:22px}
-@media(max-width:500px){.tabs a{flex-direction:column;gap:2px;font-size:15px;min-height:64px}}
+@media(max-width:720px){.tabs a{flex-direction:column;gap:2px;font-size:15px;min-height:64px}}
 section[hidden]{display:none}
 .head{text-align:center;margin-bottom:24px}
 .head .date{color:var(--hero);font-weight:600;margin-bottom:6px}
@@ -111,6 +111,7 @@ section[hidden]{display:none}
   <a href="#hoy" id="t-hoy"><span class="e">☀️</span>Hoy</a>
   <a href="#planning" id="t-planning"><span class="e">🗓️</span>Planning</a>
   <a href="#resumen" id="t-resumen"><span class="e">🎯</span>Resumen</a>
+  <a href="#biblio" id="t-biblio"><span class="e">🏛️</span>Biblioteca</a>
 </nav>
 
 <style>
@@ -165,7 +166,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
 @media(max-width:600px){.day{grid-template-columns:minmax(0,1fr)}.day .d{flex-direction:row;gap:8px;justify-content:flex-start}.day .d small{display:inline}}
 </style>
 <section id="planning" hidden>
-  <div class="head"><h2>Planning día a día</h2><p>Del 21 de diciembre al 22 de enero · 📍 horarios de la biblioteca UCLM de Toledo hasta el 11</p></div>
+  <div class="head"><h2>Planning día a día</h2><p>Del 21 de diciembre al 22 de enero</p></div>
   <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt"></span></div>
   <div class="legend" id="legend"></div>
   <div class="days" id="days"></div>
@@ -191,6 +192,33 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
   <div class="exams" id="exams"></div>
   <p class="note">Con la sincronización conectada, lo que marcas se guarda en GitHub y aparece en la vista de tu madre en un par de minutos.</p>
 </section>
+<style>
+.libs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.lcard{border-radius:20px;padding:18px 20px;background:var(--card);border:1px solid var(--line)}
+.lcard h3{font-size:22px;margin-bottom:4px}
+.lcard p{margin:0;color:var(--mut);font-size:14px}
+.lcard .tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#fff;background:var(--TP1s);padding:3px 10px;border-radius:8px}
+.ltab{width:100%;border-collapse:separate;border-spacing:0 6px}
+.ltab th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:0 12px}
+.ltab td{background:var(--card);padding:10px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
+.ltab td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;font-weight:700;font-family:"Inter Tight"}
+.ltab td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+.ltab td small{display:block;font-weight:500;color:var(--mut);font-family:Inter;font-size:12px}
+.ltab tr.today td{border-color:var(--hero);border-width:2px}
+.ltab tr.past td{opacity:.5}
+.h{display:inline-block;padding:3px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.h.on{background:var(--TP1);}.h.off{background:var(--EX)}.h.late{background:var(--FAL)}
+@media(max-width:760px){.libs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="biblio" hidden>
+  <div class="head"><h2>Bibliotecas UCLM en Toledo</h2><p>Horarios de Navidad hasta el 11 de enero, cuando vuelves a Madrid</p></div>
+  <div class="libs">
+    <div class="lcard"><h3>🏭 Fábrica de Armas</h3><p>Campus Tecnológico · Av. Carlos III, 21, edificio 27 · 925 265 751</p><span class="tag">Al lado de casa</span></div>
+    <div class="lcard"><h3>⛪ Biblioteca General</h3><p>Edificio Madre de Dios · Cobertizo de San Pedro Mártir, s/n (casco) · 925 268 870</p><span class="tag" style="background:var(--FALs)">Horario ampliado</span></div>
+  </div>
+  <div class="scroll"><table class="ltab"><thead><tr><th>Día</th><th>Fábrica de Armas</th><th>Biblioteca General</th></tr></thead><tbody id="libRows"></tbody></table></div>
+  <p class="note">Fuente: calendarios oficiales de apertura 2026 y 2027 de la UCLM. "De madrugada" quiere decir que cierra pasada la medianoche. Pueden cambiar: compruébalo en <a href="https://biblioteca.uclm.es/es/Conocenos/Bibliotecas-y-Horarios" target="_blank" rel="noopener" style="color:var(--hero)">biblioteca.uclm.es</a>.</p>
+</section>
 </main>
 </div>
 
@@ -201,7 +229,7 @@ const P=window.P,EX=window.EX,LIB=window.LIB||{G:{},F:{}};
 const hrs=h=>{if(!h)return"cerrada";const [a,b]=h.split("–");const e=parseInt(b);return e<8?`${a}–${b} (de madrugada)`:h};
 const libInfo=d=>{if(!(d in LIB.G))return d>="2027-01-12"?{ic:"🏙️",t:"En Madrid",open:true}:null;
   const g=LIB.G[d],f=LIB.F[d];if(!g&&!f)return{ic:"🏠",t:"Bibliotecas UCLM cerradas: toca estudiar en casa",open:false};
-  return{ic:"📍",t:`Biblioteca General: ${hrs(g)} · Fábrica de Armas: ${hrs(f)}`,open:true}};
+  return{ic:"📍",t:`Fábrica de Armas: ${hrs(f)} · Biblioteca General: ${hrs(g)}`,open:true}};
 const NAMES={FAL:"FAL",AM:"AM",TOC:"TOC",TP1:"TP1",MDL1:"MDL1",IS1:"IS1",EX:"Examen",LI:"Libre"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kind=t=>{const w=t.split(/[ :(]/)[0];if(w==="EXAMEN")return"EX";if(w==="LIBRE"||w==="—")return"LI";return NAMES[w]?w:"LI"};
@@ -273,7 +301,7 @@ function hero(){
       el.querySelector(".cnt").innerHTML=`<span class="sub" style="background:var(--${k}s)">${esc(k==="EX"?"Examen":k==="LI"?"Libre":k)}</span><p>${esc(txt)}</p>`+(k!=="EX"&&k!=="LI"?`<label><input type="checkbox" id="h-${id}" data-id="${id}" ${done[id]?"checked":""}> Hecho</label>`:"");
     });
   }
-  {const li=row?libInfo(row[0]):null,el=document.getElementById("lib");el.hidden=!li;if(li){el.className="libbar"+(li.open?"":" off");el.innerHTML=`<span style="font-size:22px">${li.ic}</span><span>${esc(li.t)}${li.ic==="📍"?'<small>Biblioteca General: Edificio Madre de Dios, San Pedro Mártir · Fábrica de Armas: Av. Carlos III</small>':""}</span>`}}
+  {const li=row?libInfo(row[0]):null,el=document.getElementById("lib");el.hidden=!li;if(li){el.className="libbar"+(li.open?"":" off");el.innerHTML=`<span style="font-size:22px">${li.ic}</span><span>${esc(li.t)}${li.ic==="📍"?'<small>Más detalles en la pestaña 🏛️ Biblioteca</small>':""}</span>`}}
   document.getElementById("next3").innerHTML=upcoming().map(e=>`<div class="mini" style="border-bottom-color:var(--${e.k}s)"><div class="k">${esc(e.k)}</div><div class="d">${esc(fmt(e.d,{weekday:"short",day:"numeric",month:"short"}))} · ${esc(e.h)}</div><div class="left">${left(dayDiff(e.d))}</div></div>`).join("");
 }
 function plan(){
@@ -282,7 +310,7 @@ function plan(){
     const cls=d===todayStr?"is-today":d<todayStr?"past":"";
     const cell=(s,x)=>{const k=kind(x),id=d+s,st=k!=="EX"&&k!=="LI";
       return `<div class="c ${k==="EX"?"ex":""} ${st&&done[id]?"done":""}" style="background:var(--${k});border-left-color:var(--${k}s)">${st?`<input type="checkbox" id="c-${id}" data-id="${id}" aria-label="Hecho" ${done[id]?"checked":""}>`:""}<span class="tx">${esc(x)}</span></div>`};
-    return `<div class="day ${cls}" id="d-${d}"><div class="d">${esc(fmt(d,{day:"numeric",month:"short"}))}<small>${esc(fmt(d,{weekday:"long"}))}</small></div>${cell("M",m)}${cell("T",t)}${(()=>{const li=libInfo(d);return li&&li.ic!=="🏙️"?`<div class="lib ${li.open?"":"off"}">${li.ic} ${esc(li.t)}</div>`:""})()}</div>`}).join("");
+    return `<div class="day ${cls}" id="d-${d}"><div class="d">${esc(fmt(d,{day:"numeric",month:"short"}))}<small>${esc(fmt(d,{weekday:"long"}))}</small></div>${cell("M",m)}${cell("T",t)}</div>`}).join("");
   const n=studyIds.filter(i=>done[i]).length;
   document.getElementById("pbar").style.width=(100*n/studyIds.length)+"%";
   document.getElementById("ptxt").textContent=`${n} de ${studyIds.length} sesiones hechas`;
@@ -293,10 +321,14 @@ function resumen(){
     const dn=ids.filter(i=>done[i]).length,n=dayDiff(e.d);
     return `<article class="ex-card ${n<0?"over":""}" style="border-top-color:var(--${e.k}s)"><h3>${esc(e.k)}<em>${esc(e.n)}</em></h3><div class="when">${esc(fmt(e.d,{weekday:"long",day:"numeric",month:"long"}))} · ${esc(e.h)} <span class="left">· ${n<0?"hecho ✔️":esc(left(n).toLowerCase())}</span></div><ol>${e.s.map(x=>`<li${/^TEST/.test(x)?' class="alert"':""}>${esc(x)}</li>`).join("")}</ol><div class="ses"><div class="bar"><i style="width:${ids.length?100*dn/ids.length:0}%"></i></div>${dn}/${ids.length} sesiones</div></article>`}).join("");
 }
-const all=()=>{side();hero();plan();resumen()};
+function biblio(){
+  const cell=h=>h?`<span class="h ${parseInt(h.split("–")[1])<8?"late":"on"}">${esc(hrs(h))}</span>`:'<span class="h off">Cerrada</span>';
+  document.getElementById("libRows").innerHTML=Object.keys(LIB.G).sort().map(d=>`<tr class="${d===todayStr?"today":d<todayStr?"past":""}"><td>${esc(fmt(d,{day:"numeric",month:"short"}))}<small>${esc(fmt(d,{weekday:"long"}))}${d===todayStr?" · hoy":""}</small></td><td>${cell(LIB.F[d])}</td><td>${cell(LIB.G[d])}</td></tr>`).join("");
+}
+const all=()=>{side();hero();plan();resumen();biblio()};
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=true;else delete done[id];save();all()});
 function route(){
-  const ids=["hoy","planning","resumen"],h=ids.includes(location.hash.slice(1))?location.hash.slice(1):"hoy";
+  const ids=["hoy","planning","resumen","biblio"],h=ids.includes(location.hash.slice(1))?location.hash.slice(1):"hoy";
   ids.forEach(i=>{document.getElementById(i).hidden=i!==h;document.getElementById("t-"+i).setAttribute("aria-current",i===h?"page":"false")});
 }
 addEventListener("hashchange",route);
