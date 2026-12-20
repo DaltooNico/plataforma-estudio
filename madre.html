@@ -107,9 +107,10 @@ function render(){
   if(updated){const m=Math.round((Date.now()-new Date(updated))/60000);upd=m<1?"Actualizado ahora mismo":m<60?`Actualizado hace ${m} min`:m<1440?`Actualizado hace ${Math.round(m/60)} h`:`Actualizado el ${new Date(updated).toLocaleDateString("es-ES",{day:"numeric",month:"long"})}`}
   document.getElementById("upd").textContent="🔄 "+upd;
   let row=P.find(r=>r[0]===T);
-  document.getElementById("hoyT").textContent=row?`☀️ Hoy, ${fmt(T,{weekday:"long",day:"numeric",month:"long"})}`:T<P[0][0]?"☀️ Primer día":"🎉 ¡Exámenes terminados!";
+  document.getElementById("hoyT").textContent=row?`☀️ Hoy, ${fmt(T,{weekday:"long",day:"numeric",month:"long"})}`:T<P[0][0]?"☀️ Mañana empieza":"🎉 ¡Exámenes terminados!";
   if(!row&&T<P[0][0])row=P[0];
-  document.getElementById("hoy").innerHTML=row?slot(row[0],"M",row[1])+slot(row[0],"T",row[2]):"<p style='margin:0'>Ya ha terminado todos los exámenes.</p>";
+  const LIB=window.LIB||{G:{},F:{}};let lb="";if(row&&row[0] in LIB.G){const g=LIB.G[row[0]],f=LIB.F[row[0]];lb=(g||f)?`<div class="slot"><div class="ic">📍</div><div><div class="t">Dónde estudia</div><div class="w">Biblioteca UCLM de Toledo</div><div class="s">General: ${g||"cerrada"} · Fábrica de Armas: ${f||"cerrada"}</div></div></div>`:`<div class="slot"><div class="ic">🏠</div><div><div class="t">Dónde estudia</div><div class="w">En casa</div><div class="s">Las bibliotecas están cerradas hoy</div></div></div>`}
+  document.getElementById("hoy").innerHTML=row?lb+slot(row[0],"M",row[1])+slot(row[0],"T",row[2]):"<p style='margin:0'>Ya ha terminado todos los exámenes.</p>";
   const up=EX.filter(e=>diff(e.d)>=0).sort((a,b)=>a.d.localeCompare(b.d));
   document.getElementById("next").innerHTML=up.length?`<div class="n">${diff(up[0].d)===0?"HOY":diff(up[0].d)}</div><div><b>${esc(up[0].k)}</b> · ${esc(up[0].n)}<br><span style="color:var(--mut);font-size:15px">${esc(fmt(up[0].d,{weekday:"long",day:"numeric",month:"long"}))} · ${esc(up[0].h)}</span>${up.length>1?`<br><span style="font-size:14px;color:var(--mut)">Después: ${up.slice(1).map(e=>esc(e.k)+" ("+esc(fmt(e.d,{day:"numeric",month:"short"}))+")").join(", ")}</span>`:""}</div>`:"<div>🎉 No le quedan exámenes</div>";
   document.getElementById("subj").innerHTML=EX.map(e=>{const mine=ids.filter(([,k])=>k===e.k),dn=mine.filter(([i])=>done[i]).length,p=mine.length?Math.round(100*dn/mine.length):0,dd=diff(e.d);

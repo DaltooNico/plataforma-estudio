@@ -66,6 +66,7 @@ dialog .row .pri{background:var(--hero);color:#fff;border-color:var(--hero)}
     <a href="https://drive.google.com/drive/u/1/folders/11FIkVrzA8OKO3yuO9f341Oq89Gx9qUyE" target="_blank" rel="noopener"><span class="e">🎬</span>Vídeos MDL1</a>
     <a href="https://cvex1.ucm.es/moodle/course/view.php?id=33899" target="_blank" rel="noopener"><span class="e">✅</span>Cuestionarios FAL</a>
     <a href="https://wuolah.com/apuntes/fundamentos-de-algoritmia?communityId=10589&amp;f_course=2" target="_blank" rel="noopener"><span class="e">📂</span>Wuolah FAL</a>
+    <a href="https://biblioteca.uclm.es/es/Conocenos/Bibliotecas-y-Horarios" target="_blank" rel="noopener"><span class="e">🏛️</span>Bibliotecas UCLM</a>
     <a href="https://claude.ai/artifact/UYYYXaWC7239mrgUfBT9CL" target="_blank" rel="noopener"><span class="e">📊</span>Hoja del planning</a>
   </nav>
   <div class="syncbox"><button id="openSync" type="button">🔄 Sincronización</button><div id="sync" data-ok="0">⚪ Comprobando…</div><a class="mom" href="madre.html" target="_blank" rel="noopener">👀 Vista de mamá</a></div>
@@ -113,6 +114,9 @@ section[hidden]{display:none}
 </nav>
 
 <style>
+.libbar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:-6px auto 18px;max-width:760px;font-weight:600}
+.libbar.off{background:var(--EX);border-color:transparent}
+.libbar small{display:block;font-weight:500;color:var(--mut);font-size:13px}
 .today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .slot{border-radius:22px;padding:24px;background:var(--card);border:1px solid var(--line);border-top:8px solid var(--LIs);min-height:220px;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(20,30,60,.06)}
 .slot.now{box-shadow:0 0 0 4px var(--acc),0 6px 20px rgba(20,30,60,.06)}
@@ -131,6 +135,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
 </style>
 <section id="hoy">
   <div class="head"><div class="date" id="fecha"></div><h1 id="titulo">Hoy toca</h1></div>
+  <div class="libbar" id="lib" hidden></div>
   <div class="today">
     <article class="slot" id="sM"><div class="lbl">Mañana <span>🌅</span></div><div class="cnt"></div></article>
     <article class="slot" id="sT"><div class="lbl">Tarde <span>🌇</span></div><div class="cnt"></div></article>
@@ -148,6 +153,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
 .day{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
 .day .d{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:10px;text-align:center;font-weight:700;font-family:"Inter Tight";font-size:17px;line-height:1.2;display:flex;flex-direction:column;justify-content:center}
 .day .d small{display:block;color:var(--mut);font-family:Inter;font-weight:500;font-size:13px}
+.day .lib{grid-column:2/-1;font-size:13px;color:var(--mut);margin-top:-4px;padding-left:4px}
+.day .lib.off{color:var(--coral);font-weight:600}
+@media(max-width:600px){.day .lib{grid-column:1}}
 .day.is-today .d{background:var(--hero);color:#fff;border-color:var(--hero)}
 .day.is-today .d small{color:var(--acc)}
 .day.past{opacity:.5}
@@ -157,7 +165,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
 @media(max-width:600px){.day{grid-template-columns:minmax(0,1fr)}.day .d{flex-direction:row;gap:8px;justify-content:flex-start}.day .d small{display:inline}}
 </style>
 <section id="planning" hidden>
-  <div class="head"><h2>Planning día a día</h2><p>Del 19 de diciembre al 22 de enero</p></div>
+  <div class="head"><h2>Planning día a día</h2><p>Del 21 de diciembre al 22 de enero · 📍 horarios de la biblioteca UCLM de Toledo hasta el 11</p></div>
   <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt"></span></div>
   <div class="legend" id="legend"></div>
   <div class="days" id="days"></div>
@@ -189,7 +197,11 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
 <script src="data.js"></script>
 <script>
 {
-const P=window.P,EX=window.EX;
+const P=window.P,EX=window.EX,LIB=window.LIB||{G:{},F:{}};
+const hrs=h=>{if(!h)return"cerrada";const [a,b]=h.split("–");const e=parseInt(b);return e<8?`${a}–${b} (de madrugada)`:h};
+const libInfo=d=>{if(!(d in LIB.G))return d>="2027-01-12"?{ic:"🏙️",t:"En Madrid",open:true}:null;
+  const g=LIB.G[d],f=LIB.F[d];if(!g&&!f)return{ic:"🏠",t:"Bibliotecas UCLM cerradas: toca estudiar en casa",open:false};
+  return{ic:"📍",t:`Biblioteca General: ${hrs(g)} · Fábrica de Armas: ${hrs(f)}`,open:true}};
 const NAMES={FAL:"FAL",AM:"AM",TOC:"TOC",TP1:"TP1",MDL1:"MDL1",IS1:"IS1",EX:"Examen",LI:"Libre"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kind=t=>{const w=t.split(/[ :(]/)[0];if(w==="EXAMEN")return"EX";if(w==="LIBRE"||w==="—")return"LI";return NAMES[w]?w:"LI"};
@@ -246,7 +258,7 @@ function side(){
 }
 function hero(){
   let row=P.find(r=>r[0]===todayStr),label="Hoy";
-  if(todayStr<P[0][0]){row=P[0];label="El primer día"}
+  if(todayStr<P[0][0]){row=P[0];label=dayDiff(P[0][0])===1?"Mañana":"El primer día"}
   document.getElementById("fecha").textContent=fmt(todayStr,{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase());
   const ttl=document.getElementById("titulo");
   if(!row){ttl.textContent="Exámenes terminados. ¡Enhorabuena! 🎉";document.querySelector(".today").hidden=true}
@@ -261,6 +273,7 @@ function hero(){
       el.querySelector(".cnt").innerHTML=`<span class="sub" style="background:var(--${k}s)">${esc(k==="EX"?"Examen":k==="LI"?"Libre":k)}</span><p>${esc(txt)}</p>`+(k!=="EX"&&k!=="LI"?`<label><input type="checkbox" id="h-${id}" data-id="${id}" ${done[id]?"checked":""}> Hecho</label>`:"");
     });
   }
+  {const li=row?libInfo(row[0]):null,el=document.getElementById("lib");el.hidden=!li;if(li){el.className="libbar"+(li.open?"":" off");el.innerHTML=`<span style="font-size:22px">${li.ic}</span><span>${esc(li.t)}${li.ic==="📍"?'<small>Biblioteca General: Edificio Madre de Dios, San Pedro Mártir · Fábrica de Armas: Av. Carlos III</small>':""}</span>`}}
   document.getElementById("next3").innerHTML=upcoming().map(e=>`<div class="mini" style="border-bottom-color:var(--${e.k}s)"><div class="k">${esc(e.k)}</div><div class="d">${esc(fmt(e.d,{weekday:"short",day:"numeric",month:"short"}))} · ${esc(e.h)}</div><div class="left">${left(dayDiff(e.d))}</div></div>`).join("");
 }
 function plan(){
@@ -269,7 +282,7 @@ function plan(){
     const cls=d===todayStr?"is-today":d<todayStr?"past":"";
     const cell=(s,x)=>{const k=kind(x),id=d+s,st=k!=="EX"&&k!=="LI";
       return `<div class="c ${k==="EX"?"ex":""} ${st&&done[id]?"done":""}" style="background:var(--${k});border-left-color:var(--${k}s)">${st?`<input type="checkbox" id="c-${id}" data-id="${id}" aria-label="Hecho" ${done[id]?"checked":""}>`:""}<span class="tx">${esc(x)}</span></div>`};
-    return `<div class="day ${cls}" id="d-${d}"><div class="d">${esc(fmt(d,{day:"numeric",month:"short"}))}<small>${esc(fmt(d,{weekday:"long"}))}</small></div>${cell("M",m)}${cell("T",t)}</div>`}).join("");
+    return `<div class="day ${cls}" id="d-${d}"><div class="d">${esc(fmt(d,{day:"numeric",month:"short"}))}<small>${esc(fmt(d,{weekday:"long"}))}</small></div>${cell("M",m)}${cell("T",t)}${(()=>{const li=libInfo(d);return li&&li.ic!=="🏙️"?`<div class="lib ${li.open?"":"off"}">${li.ic} ${esc(li.t)}</div>`:""})()}</div>`}).join("");
   const n=studyIds.filter(i=>done[i]).length;
   document.getElementById("pbar").style.width=(100*n/studyIds.length)+"%";
   document.getElementById("ptxt").textContent=`${n} de ${studyIds.length} sesiones hechas`;
